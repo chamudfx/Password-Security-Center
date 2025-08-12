@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Password Strength Checker & Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .section {
+            margin-bottom: 40px;
+            padding: 30px;
+            border-radius: 15px;
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+        }
+
+        .section h2 {
+            color: #2d3748;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        .password-input-container {
+            position: relative;
+        }
+
+        .password-input {
+            width: 100%;
+            padding: 15px 50px 15px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            font-family: 'Courier New', monospace;
+        }
+
+        .password-input:focus {
+            outline: none;
+            border-color: #4facfe;
+            box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.1);
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.2rem;
+            color: #718096;
+        }
+
+        .strength-meter {
+            margin-top: 15px;
+        }
+
+        .strength-bar {
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .strength-fill {
+            height: 100%;
+            transition: all 0.3s ease;
+            border-radius: 4px;
+        }
+
+        .strength-text {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .criteria-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .criteria-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+
+        .criteria-icon {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        .criteria-met {
+            background: #48bb78;
+            color: white;
+        }
+
+        .criteria-unmet {
+            background: #e2e8f0;
+            color: #a0aec0;
+        }
+
+        .recommendations {
+            margin-top: 20px;
+            padding: 20px;
+            background: #fff5f5;
+            border-radius: 10px;
+            border-left: 4px solid #f56565;
+        }
+
+        .recommendations h3 {
+            color: #c53030;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .recommendation-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border: 1px solid #fed7d7;
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .recommendation-password {
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            color: #2d3748;
+            flex: 1;
+            word-break: break-all;
+        }
+
+        .copy-btn {
+            background: #4facfe;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .copy-btn:hover {
+            background: #3182ce;
+        }
+
+        .generator-controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .slider {
+            flex: 1;
+            height: 6px;
+            border-radius: 3px;
+            background: #e2e8f0;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #4facfe;
+            cursor: pointer;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .checkbox {
+            width: 18px;
+            height: 18px;
+            accent-color: #4facfe;
+        }
+
+        .generate-btn {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(79, 172, 254, 0.3);
+        }
+
+        .generated-passwords {
+            margin-top: 20px;
+        }
+
+        .generated-password {
+            background: #f0fff4;
+            border: 2px solid #9ae6b4;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .generated-password-text {
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            color: #2d3748;
+            flex: 1;
+            word-break: break-all;
+        }
+
+        .weak { color: #e53e3e; }
+        .fair { color: #dd6b20; }
+        .good { color: #38a169; }
+        .strong { color: #3182ce; }
+        .very-strong { color: #805ad5; }
+
+        .footer {
+            background: #f7fafc;
+            color: #4a5568;
+            text-align: center;
+            padding: 20px;
+            font-size: 0.9rem;
+            border-top: 2px solid #e2e8f0;
+        }
+
+        .footer p {
+            margin: 0;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .section {
+                padding: 20px;
+            }
+            
+            .generator-controls {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔐 Password Security Center</h1>
+            <p>Check your password strength and generate secure passwords</p>
+        </div>
+        
+        <div class="content">
+            <!-- Password Strength Checker -->
+            <div class="section">
+                <h2>🔍 Password Strength Checker</h2>
+                <div class="input-group">
+                    <label for="passwordCheck">Enter your password to check its strength:</label>
+                    <div class="password-input-container">
+                        <input type="password" id="passwordCheck" class="password-input" placeholder="Type your password here...">
+                        <button type="button" class="toggle-password" onclick="togglePasswordVisibility('passwordCheck')">👁️</button>
+                    </div>
+                </div>
+                
+                <div class="strength-meter">
+                    <div class="strength-bar">
+                        <div class="strength-fill" id="strengthFill"></div>
+                    </div>
+                    <div class="strength-text" id="strengthText">Enter a password to check its strength</div>
+                </div>
+                
+                <div class="criteria-list" id="criteriaList">
+                    <div class="criteria-item">
+                        <div class="criteria-icon criteria-unmet" id="lengthIcon">✓</div>
+                        <span>At least 8 characters</span>
+                    </div>
+                    <div class="criteria-item">
+                        <div class="criteria-icon criteria-unmet" id="uppercaseIcon">✓</div>
+                        <span>Uppercase letters</span>
+                    </div>
+                    <div class="criteria-item">
+                        <div class="criteria-icon criteria-unmet" id="lowercaseIcon">✓</div>
+                        <span>Lowercase letters</span>
+                    </div>
+                    <div class="criteria-item">
+                        <div class="criteria-icon criteria-unmet" id="numberIcon">✓</div>
+                        <span>Numbers</span>
+                    </div>
+                    <div class="criteria-item">
+                        <div class="criteria-icon criteria-unmet" id="symbolIcon">✓</div>
+                        <span>Special characters</span>
+                    </div>
+                    <div class="criteria-item">
+                        <div class="criteria-icon criteria-unmet" id="uniqueIcon">✓</div>
+                        <span>No common patterns</span>
+                    </div>
+                </div>
+                
+                <div class="recommendations" id="recommendations" style="display: none;">
+                    <h3>💡 Recommended Stronger Variations</h3>
+                    <div id="recommendationsList"></div>
+                </div>
+            </div>
+            
+            <!-- Password Generator -->
+            <div class="section">
+                <h2>⚡ Password Generator</h2>
+                <div class="generator-controls">
+                    <div class="control-group">
+                        <label>Password Length: <span id="lengthValue">12</span></label>
+                        <div class="slider-container">
+                            <input type="range" id="lengthSlider" class="slider" min="8" max="50" value="12">
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="includeUppercase" class="checkbox" checked>
+                            <label for="includeUppercase">Uppercase Letters (A-Z)</label>
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="includeLowercase" class="checkbox" checked>
+                            <label for="includeLowercase">Lowercase Letters (a-z)</label>
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="includeNumbers" class="checkbox" checked>
+                            <label for="includeNumbers">Numbers (0-9)</label>
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="includeSymbols" class="checkbox" checked>
+                            <label for="includeSymbols">Special Characters (!@#$%^&*)</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <button class="generate-btn" onclick="generatePasswords()">🎲 Generate Secure Passwords</button>
+                
+                <div class="generated-passwords" id="generatedPasswords"></div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>&copy; 2025 Copyright CHAMUDFX - All rights reserved.</p>
+        </div>
+    </div>
+
+    <script>
+        // Common weak passwords and patterns
+        const commonPasswords = [
+            'password', '123456', '123456789', 'qwerty', 'abc123', 'password123',
+            'admin', 'letmein', 'welcome', 'monkey', '1234567890', 'password1'
+        ];
+
+        const commonPatterns = [
+            /^(.)\1+$/, // All same character
+            /^(012|123|234|345|456|567|678|789|890)+/, // Sequential numbers
+            /^(abc|bcd|cde|def|efg|fgh|ghi|hij|ijk|jkl|klm|lmn|mno|nop|opq|pqr|qrs|rst|stu|tuv|uvw|vwx|wxy|xyz)+/i, // Sequential letters
+            /^(.{1,3})\1+$/ // Repeated short patterns
+        ];
+
+        function togglePasswordVisibility(inputId) {
+            const input = document.getElementById(inputId);
+            const button = input.nextElementSibling;
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                button.textContent = '🙈';
+            } else {
+                input.type = 'password';
+                button.textContent = '👁️';
+            }
+        }
+
+        function checkPasswordStrength(password) {
+            let score = 0;
+            const criteria = {
+                length: password.length >= 8,
+                uppercase: /[A-Z]/.test(password),
+                lowercase: /[a-z]/.test(password),
+                numbers: /\d/.test(password),
+                symbols: /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password),
+                unique: !isCommonOrPatterned(password)
+            };
+
+            // Calculate score
+            Object.values(criteria).forEach(met => {
+                if (met) score++;
+            });
+
+            // Bonus points for length
+            if (password.length >= 12) score += 0.5;
+            if (password.length >= 16) score += 0.5;
+
+            return { score, criteria };
+        }
+
+        function isCommonOrPatterned(password) {
+            const lowerPassword = password.toLowerCase();
+            
+            // Check against common passwords
+            if (commonPasswords.includes(lowerPassword)) return true;
+            
+            // Check against common patterns
+            return commonPatterns.some(pattern => pattern.test(password));
+        }
+
+        function updateStrengthMeter(password) {
+            const { score, criteria } = checkPasswordStrength(password);
+            const strengthFill = document.getElementById('strengthFill');
+            const strengthText = document.getElementById('strengthText');
+            
+            let strength, color, percentage;
+            
+            if (score < 2) {
+                strength = 'Very Weak';
+                color = '#e53e3e';
+                percentage = 20;
+            } else if (score < 3) {
+                strength = 'Weak';
+                color = '#dd6b20';
+                percentage = 40;
+            } else if (score < 4) {
+                strength = 'Fair';
+                color = '#ecc94b';
+                percentage = 60;
+            } else if (score < 5) {
+                strength = 'Good';
+                color = '#38a169';
+                percentage = 80;
+            } else {
+                strength = 'Very Strong';
+                color = '#805ad5';
+                percentage = 100;
+            }
+            
+            strengthFill.style.width = percentage + '%';
+            strengthFill.style.background = color;
+            strengthText.textContent = `Password Strength: ${strength}`;
+            strengthText.style.color = color;
+            
+            // Update criteria icons
+            updateCriteriaIcons(criteria);
+            
+            // Show recommendations if password is weak
+            if (score < 4 && password.length > 0) {
+                showRecommendations(password);
+            } else {
+                document.getElementById('recommendations').style.display = 'none';
+            }
+        }
+
+        function updateCriteriaIcons(criteria) {
+            const icons = {
+                length: 'lengthIcon',
+                uppercase: 'uppercaseIcon',
+                lowercase: 'lowercaseIcon',
+                numbers: 'numberIcon',
+                symbols: 'symbolIcon',
+                unique: 'uniqueIcon'
+            };
+            
+            Object.entries(criteria).forEach(([criterion, met]) => {
+                const icon = document.getElementById(icons[criterion]);
+                if (met) {
+                    icon.className = 'criteria-icon criteria-met';
+                } else {
+                    icon.className = 'criteria-icon criteria-unmet';
+                }
+            });
+        }
+
+        function showRecommendations(originalPassword) {
+            const recommendations = generateRecommendations(originalPassword);
+            const recommendationsList = document.getElementById('recommendationsList');
+            
+            recommendationsList.innerHTML = recommendations.map(rec => `
+                <div class="recommendation-item">
+                    <div class="recommendation-password">${rec}</div>
+                    <button class="copy-btn" onclick="copyToClipboard('${rec}')">Copy</button>
+                </div>
+            `).join('');
+            
+            document.getElementById('recommendations').style.display = 'block';
+        }
+
+        function generateRecommendations(password) {
+            const recommendations = [];
+            
+            // Recommendation 1: Add numbers and symbols
+            let rec1 = password;
+            if (!/\d/.test(rec1)) rec1 += Math.floor(Math.random() * 100);
+            if (!/[!@#$%^&*]/.test(rec1)) rec1 += '!@#'[Math.floor(Math.random() * 3)];
+            recommendations.push(rec1);
+            
+            // Recommendation 2: Mix case and add symbols
+            let rec2 = '';
+            for (let i = 0; i < password.length; i++) {
+                const char = password[i];
+                if (Math.random() > 0.5 && char.match(/[a-zA-Z]/)) {
+                    rec2 += char === char.toLowerCase() ? char.toUpperCase() : char.toLowerCase();
+                } else {
+                    rec2 += char;
+                }
+            }
+            rec2 += '$' + Math.floor(Math.random() * 10);
+            recommendations.push(rec2);
+            
+            // Recommendation 3: Add prefix/suffix with numbers and symbols
+            const prefixes = ['Secure', 'Safe', 'Strong'];
+            const suffixes = ['2024', '!', '@123', '#Safe'];
+            const prefix = prefixes[Math.floor(Math.random() * prefixes.length)];
+            const suffix = suffixes[Math.floor(Math.random() * suffixes.length)];
+            recommendations.push(prefix + password + suffix);
+            
+            return recommendations;
+        }
+
+        function generatePasswords() {
+            const length = parseInt(document.getElementById('lengthSlider').value);
+            const includeUppercase = document.getElementById('includeUppercase').checked;
+            const includeLowercase = document.getElementById('includeLowercase').checked;
+            const includeNumbers = document.getElementById('includeNumbers').checked;
+            const includeSymbols = document.getElementById('includeSymbols').checked;
+            
+            let charset = '';
+            if (includeUppercase) charset += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            if (includeLowercase) charset += 'abcdefghijklmnopqrstuvwxyz';
+            if (includeNumbers) charset += '0123456789';
+            if (includeSymbols) charset += '!@#$%^&*()_+-=[]{}|;:,.<>?';
+            
+            if (charset === '') {
+                alert('Please select at least one character type!');
+                return;
+            }
+            
+            const passwords = [];
+            for (let i = 0; i < 3; i++) {
+                let password = '';
+                for (let j = 0; j < length; j++) {
+                    password += charset.charAt(Math.floor(Math.random() * charset.length));
+                }
+                passwords.push(password);
+            }
+            
+            displayGeneratedPasswords(passwords);
+        }
+
+        function displayGeneratedPasswords(passwords) {
+            const container = document.getElementById('generatedPasswords');
+            container.innerHTML = passwords.map(password => `
+                <div class="generated-password">
+                    <div class="generated-password-text">${password}</div>
+                    <button class="copy-btn" onclick="copyToClipboard('${password}')">Copy</button>
+                </div>
+            `).join('');
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                // Visual feedback
+                event.target.textContent = 'Copied!';
+                setTimeout(() => {
+                    event.target.textContent = 'Copy';
+                }, 2000);
+            }).catch(() => {
+                // Fallback for older browsers
+                const textArea = document.createElement('textarea');
+                textArea.value = text;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                
+                event.target.textContent = 'Copied!';
+                setTimeout(() => {
+                    event.target.textContent = 'Copy';
+                }, 2000);
+            });
+        }
+
+        // Event listeners
+        document.getElementById('passwordCheck').addEventListener('input', function() {
+            updateStrengthMeter(this.value);
+        });
+
+        document.getElementById('lengthSlider').addEventListener('input', function() {
+            document.getElementById('lengthValue').textContent = this.value;
+        });
+
+        // Initialize
+        updateStrengthMeter('');
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'96de843c2153ce6a',t:'MTc1NDk4NjQzOS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
